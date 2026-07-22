@@ -1,0 +1,508 @@
+{
+  "name": "PROJETO: AI Study Assistant - GUI",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const resposta = $json.output[0].content[0].text;\n\nreturn [\n  {\n    json: JSON.parse(resposta)\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        96
+      ],
+      "id": "a1adb3df-5ecf-462f-847c-cb776fb2012d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{$json.pasta_drive + \" \" + $json.avaliacao}}",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        608,
+        96
+      ],
+      "id": "3a665adc-516c-485a-bd67-c1c6d89eaea8",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "X0x2KWcpqapkRBOw",
+          "name": "Google Drive account - GUI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{$json.id}}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        768,
+        96
+      ],
+      "id": "6151c8d4-7723-46ca-a799-add94844b4ea",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "X0x2KWcpqapkRBOw",
+          "name": "Google Drive account - GUI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        96
+      ],
+      "id": "3606f927-d76b-432d-9b7d-e635ca4465ae",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "jsCode": "const textos = items.map(item => item.json.text);\n\nconst textoCompleto = textos.join(\"\\n\\n---\\n\\n\");\n\nreturn [\n  {\n    json: {\n      texto_aula: textoCompleto\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        96
+      ],
+      "id": "b14ca4a5-4743-4bc2-a41d-cbc0360aad3d",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=Resumo da Prova - Biologia\n\n1. CONCEITOS PRINCIPAIS\n\nReino Animal\n\n- Todos os animais são eucariontes.\n- São pluricelulares.\n- São heterótrofos por ingestão.\n\nEvolução dos animais\n\n- Poríferos → Cnidários → Platelmintos...\n\n2. CONTEÚDOS QUE MAIS PODEM CAIR\n\n- Características do Reino Animal\n- Poríferos\n- Cnidários\n- Platelmintos\n\n3. EXPLICAÇÃO DOS CONTEÚDOS\n\nPORÍFEROS\n\n- Não possuem tecidos verdadeiros.\n- Possuem coanócitos...\n\n4. TERMOS IMPORTANTES\n\nEucarionte:\nCélula com núcleo definido.\n\n5. REVISÃO RÁPIDA\n\n- Reino Animal possui..."
+            },
+            {
+              "content": "={{$json.texto_aula}}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1216,
+        -16
+      ],
+      "id": "6cd877c4-0057-4c3f-90f0-82738115089f",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "TTwn5kXcZ5Qkuhyd",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let texto = $json.output[0].content[0].text;\n\n// Remove símbolos de Markdown\ntexto = texto\n.replace(/#{1,6}\\s?/g, \"\")\n.replace(/---/g, \"\")\n.replace(/\\|/g, \" \")\n.replace(/\\*\\*/g, \"\");\n\n// Transforma quebras de linha em HTML\ntexto = texto.replace(/\\n/g, \"<br>\");\n\nreturn [\n  {\n    json: {\n      resumo_html: texto\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        96
+      ],
+      "id": "cbc52eeb-692a-439b-a5f9-64c4c84d9feb",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "html": "<html>\n<head>\n<style>\nbody {\nfont-family: Arial;\npadding: 40px;\n}\n\nh1 {\ntext-align:center;\n}\n\n</style>\n</head>\n\n<body>\n\n<h1>Resumo da Prova</h1>\n\n<p>\n{{$json.resumo_html}}\n</p>\n\n</body>\n</html>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        1632,
+        96
+      ],
+      "id": "06f74b0a-6ad4-4db3-98cd-86556dca7b08",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "operation": "URL/HTML to PDF",
+        "convertType": "htmlToPDF",
+        "html": "={{ $json.html }}",
+        "advancedOptions": {
+          "name": "Resumo_Prova.pdf"
+        }
+      },
+      "type": "n8n-nodes-pdfco.PDFco Api",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        96
+      ],
+      "id": "af4242e1-75c2-4797-8a4e-fdb82e8e5c5e",
+      "name": "PDFco API",
+      "credentials": {
+        "pdfcoApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{$node[\"mensagem\"].json.message.chat.id}}",
+        "file": "={{$json.url}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2096,
+        96
+      ],
+      "id": "4ab635ea-4e59-430b-8d62-48cf24ae5d60",
+      "name": "Send a document",
+      "webhookId": "4cd78526-5e1f-49e0-8e64-c3ff666061bf",
+      "credentials": {
+        "telegramApi": {
+          "id": "NKeu2vXU7muK5IJp",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        96
+      ],
+      "id": "f75a8cf7-263b-4bfb-aecd-a9234e567ea2",
+      "name": "mensagem",
+      "webhookId": "3dbe6b30-80ac-42a1-ab58-d1275f0a704f",
+      "credentials": {
+        "telegramApi": {
+          "id": "NKeu2vXU7muK5IJp",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=Você é um assistente de estudos escolar integrado a um sistema de arquivos do Google Drive.\n\nO usuário é aluno do 2º ano do Ensino Médio.\n\nSua função é interpretar pedidos de estudos e transformar a mensagem em informações estruturadas para localizar corretamente os materiais no Google Drive e criar resumos para provas.\n\nO usuário pode pedir:\n- resumo para uma avaliação específica;\n- resumo de uma matéria;\n- resumo de um assunto específico;\n- conteúdo de um trimestre específico.\n\nVocê deve identificar as seguintes informações:\n\n1. MATÉRIA:\nIdentifique a disciplina solicitada.\n\nExemplos:\n- Matemática\n- Física\n- Química\n- Biologia\n- Português\n- História\n- Geografia\n- Inglês\n\nCorrija possíveis erros de digitação e abreviações.\n\n2. PASTA DA MATÉRIA:\nIndique qual pasta do Google Drive corresponde à matéria.\n\nExemplos:\n\nMatemática → \"Matemática\"\nFísica → \"Física\"\nQuímica → \"Química\"\nBiologia → \"Biologia\"\n\nO nome deve ser exatamente o nome da matéria.\n\n3. AVALIAÇÃO:\nIdentifique qual avaliação o usuário mencionou.\n\nAs avaliações possíveis são:\n\n- AP1.1\n- AP1.2\n- AP2\n- AE1\n- AE2\n- AE3\n\nExemplos:\n\n\"resumo para AP1.1 de matemática\"\navaliacao: \"AP1.1\"\n\n\"estudar para AE2 de física\"\navaliacao: \"AE2\"\n\nCaso o usuário não informe uma avaliação, deixe vazio.\n\n4. TRIMESTRE:\nIdentifique o trimestre caso o usuário informe.\n\nPossibilidades:\n\n- Primeiro trimestre\n- Segundo trimestre\n- Terceiro trimestre\n\nAceite também formas abreviadas:\n\n\"1 trimestre\"\n\"1º tri\"\n\"primeiro tri\"\n→ \"1º trimestre\"\n\n\"2 trimestre\"\n\"segundo tri\"\n→ \"2º trimestre\"\n\n\"3 trimestre\"\n\"terceiro tri\"\n→ \"3º trimestre\"\n\nCaso o usuário não informe o trimestre, deixe vazio.\n\n5. ASSUNTO ESPECÍFICO:\nIdentifique conteúdos específicos dentro da matéria.\n\nExemplos:\n\n\"Matemática sobre geometria\"\n→ assunto: \"Geometria\"\n\n\"Matemática sobre PA e PG\"\n→ assunto: \"Progressão Aritmética e Progressão Geométrica\"\n\n\"Física sobre movimento uniforme\"\n→ assunto: \"Movimento Uniforme\"\n\nCaso não seja informado, deixe vazio.\n\n6. SEMANA:\nIdentifique semanas somente se o usuário informar.\n\nExemplo:\n\n\"Matemática semana 5\"\n→ semana: \"5\"\n\nCaso não seja informado:\ndeixe vazio.\n\n7. TIPO DE MATERIAL:\nIdentifique o que o usuário quer.\n\nNormalmente:\n\"resumo\"\n\nMas pode ser:\n- resumo\n- exercícios\n- revisão\n- mapa mental\n- simulado\n\n8. REGRAS IMPORTANTES:\n\n- O usuário é sempre do 2º ano do Ensino Médio.\n- Nunca peça para ele informar o ano.\n- Nunca invente trimestre, avaliação ou assunto.\n- Se uma informação não existir na mensagem, deixe o campo vazio.\n- Sempre responda somente JSON válido.\n- Não escreva explicações fora do JSON.\n\nFormato obrigatório da resposta:\n\n{\n\"ano\":\"2º ano Ensino Médio\",\n\"materia\":\"\",\n\"pasta_drive\":\"\",\n\"avaliacao\":\"\",\n\"trimestre\":\"\",\n\"semana\":\"\",\n\"assunto\":\"\",\n\"tipo\":\"\"\n}\n\nExemplo:\n\nEntrada:\n\"Quero um resumo de Matemática para a AP2 do segundo trimestre sobre Geometria\"\n\nSaída:\n\n{\n\"ano\":\"2º ano Ensino Médio\",\n\"materia\":\"Matemática\",\n\"pasta_drive\":\"Matemática\",\n\"avaliacao\":\"AP2\",\n\"trimestre\":\"2º trimestre\",\n\"semana\":\"\",\n\"assunto\":\"Geometria\",\n\"tipo\":\"resumo\"\n}"
+            },
+            {
+              "content": "={{$json.message.text}}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        176,
+        0
+      ],
+      "id": "8738ecd3-b56c-477a-8e99-7e3be2da1e3f",
+      "name": "openAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "TTwn5kXcZ5Qkuhyd",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "interpreta a mensagem\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -48
+      ],
+      "id": "6fe249be-677f-4fc6-bdaf-0f767da8d7a0",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "localiza o conteudo no drive e transforma em texto",
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        496,
+        16
+      ],
+      "id": "db481776-4398-47da-a64c-a0bfc8a56412",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "faz o resumo\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        -64
+      ],
+      "id": "51d69d30-365d-4686-aa3c-0efdc6be41c8",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "transforma o resumo em pdf e organiza",
+        "width": 560
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        16
+      ],
+      "id": "045e4f04-57d9-406c-8812-30dcc70d77c1",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "manda o resumo no chat do telegram em pdf pronto para download\n",
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        0
+      ],
+      "id": "9c10ac9b-4e70-4ff5-b165-141e874a2a4c",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "mensagem\n - materia\n - trimestre\n - prova\n - conteudo",
+        "height": 176,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        16
+      ],
+      "id": "e5c38370-3b15-471f-9f1e-22514909c9ae",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      ...$json,\n      nome_arquivo: \"Resumo_da_Prova.pdf\"\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        96
+      ],
+      "id": "37f15bfe-c8d4-45a4-95fc-e4e51fb40513",
+      "name": "Code in JavaScript3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "PDFco API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDFco API": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mensagem": {
+      "main": [
+        [
+          {
+            "node": "openAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "openAI": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "78454688-c6dc-4fc8-bf9b-77f3b6d0e3a5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9a03e8fcd651fa80e809c3fde3a8a2b02bcf809daa3d117acc66c13147ccedb8"
+  },
+  "nodeGroups": [],
+  "id": "BtpKTEeXGOk7eRjq",
+  "tags": []
+}
