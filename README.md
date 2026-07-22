@@ -149,3 +149,105 @@ AI-Study-Assistant/
 ├── .env.example
 │
 └── LICENSE
+```
+
+A organização do projeto foi estruturada para separar documentação, recursos visuais, prompts de inteligência artificial e o workflow principal do n8n.
+
+---
+
+## 🚀 Como Executar
+
+### Pré-requisitos
+
+Antes de executar o projeto, é necessário possuir:
+
+- Node.js instalado.
+- Instância do n8n configurada.
+- Conta na OpenAI com API Key.
+- Telegram Bot configurado.
+- Acesso ao Google Drive API.
+
+---
+
+### Instalação
+
+Clone o repositório:
+
+```bash
+git clone https://github.com/gu11ma/AI-Study-Assistant.git
+```
+
+Acesse a pasta do projeto:
+
+```bash
+cd AI-Study-Assistant
+```
+
+Abra o n8n e importe o workflow:
+
+```text
+AI-Study-Assistant-Workflow.json
+```
+
+Configure as credenciais necessárias:
+
+- OpenAI API Key
+- Telegram Bot Token
+- Google Drive Authentication
+
+Após configurar as credenciais, ative o workflow.
+
+---
+
+### Execução
+
+Envie uma mensagem pelo Telegram solicitando um resumo.
+
+Exemplo:
+
+```text
+Faça um resumo da prova de Biologia AP2
+```
+
+O sistema irá:
+
+1. Interpretar a solicitação utilizando IA.
+2. Localizar os materiais no Google Drive.
+3. Extrair o conteúdo dos documentos.
+4. Gerar o resumo.
+5. Criar o PDF.
+6. Enviar automaticamente pelo Telegram.
+
+---
+---
+
+## 🔮 Melhorias Futuras
+
+Apesar de o projeto já possuir um fluxo completo de automação, existem diversas possibilidades de evolução:
+
+- Implementação de banco de dados para armazenar histórico de estudos.
+- Sistema de usuários e autenticação.
+- Utilização de banco vetorial para implementação de RAG (Retrieval-Augmented Generation).
+- Criação de agentes especializados para diferentes tarefas educacionais.
+- Dashboard para acompanhamento de utilização.
+- Monitoramento de erros e métricas do workflow.
+- Otimização dos prompts utilizados pela Inteligência Artificial.
+- Implementação de memória para acompanhar o histórico de estudos do usuário.
+
+---
+
+## 👨‍💻 Autor
+
+Desenvolvido como projeto de estudo e portfólio na área de **Inteligência Artificial, Automação e Engenharia de Sistemas**.
+
+Este projeto tem como objetivo explorar a construção de soluções utilizando:
+
+- Agentes de Inteligência Artificial.
+- Integração de APIs.
+- Automação de processos.
+- Modelos de linguagem.
+- Orquestração de workflows utilizando n8n.
+
+O **AI Study Assistant** representa o primeiro projeto de uma jornada de construção de sistemas inteligentes, automações e aplicações práticas utilizando IA.
+
+---
